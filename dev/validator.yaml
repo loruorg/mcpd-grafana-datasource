@@ -1,0 +1,7 @@
+# Settings of Grafana's plugin validator for CI.
+global:
+  enabled: true
+analyzers:
+  # The organisation of the plugin id on grafana.com is made at the first submission.
+  org:
+    enabled: false

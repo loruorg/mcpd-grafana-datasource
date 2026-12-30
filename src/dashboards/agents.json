@@ -1,0 +1,2351 @@
+{
+  "title": "Agents: cost and failures",
+  "uid": "mcpd-agents",
+  "description": "What AI agents cost, how often they fail and which runs to look at, from mcpd.",
+  "tags": ["mcpd", "ai agents"],
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "name": "Monitors of mcpd",
+        "datasource": {
+          "type": "mcpd-mcpd-datasource",
+          "uid": "${datasource}"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "red",
+        "target": {
+          "refId": "Anno",
+          "queryType": "monitors",
+          "history": true
+        }
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Runs",
+      "description": "Runs that started in the time range.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "count",
+              "label": "Runs"
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Failed",
+      "description": "Runs in which a step failed, as a part of all runs.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "share",
+              "label": "Failure rate",
+              "filter": {
+                "field": "outcome",
+                "op": "eq",
+                "value": "failed"
+              }
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "noValue": "0",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Cost",
+      "description": "What the model calls of these runs cost, from the price book of mcpd.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "cost",
+              "label": "Cost"
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Tokens",
+      "description": "Input and output tokens together.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "total_tokens",
+              "label": "Tokens"
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "p95 time",
+      "description": "95 of 100 runs were faster than this.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "p95",
+              "field": "duration_ms",
+              "label": "p95 duration"
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No runs"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Users",
+      "description": "Different users in these runs.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "count_distinct",
+              "field": "user_id",
+              "label": "Users"
+            }
+          ],
+          "groupBy": [],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cost by model",
+      "description": "Cost of the model calls. The agent filter does not apply here, because an agent is a run and a model belongs to a step.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "spans",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "cost",
+              "label": "Cost"
+            }
+          ],
+          "groupBy": ["model"],
+          "format": "series",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "spanNulls": true,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 72,
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Runs and failures",
+      "description": "",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "count",
+              "label": "Runs"
+            },
+            {
+              "agg": "count",
+              "label": "Failed runs",
+              "filter": {
+                "field": "outcome",
+                "op": "eq",
+                "value": "failed"
+              }
+            }
+          ],
+          "groupBy": [],
+          "format": "series",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "spanNulls": true,
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Runs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed runs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 72,
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Duration of a run",
+      "description": "",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "p50",
+              "field": "duration_ms",
+              "label": "Median duration"
+            },
+            {
+              "agg": "p95",
+              "field": "duration_ms",
+              "label": "p95 duration"
+            }
+          ],
+          "groupBy": [],
+          "format": "series",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 72,
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Tokens",
+      "description": "",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "input_tokens",
+              "label": "Input tokens"
+            },
+            {
+              "agg": "sum",
+              "field": "output_tokens",
+              "label": "Output tokens"
+            }
+          ],
+          "groupBy": [],
+          "format": "series",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "spanNulls": true,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 72,
+      "id": 10,
+      "gridPos": {
+        "x": 8,
+        "y": 12,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Scores",
+      "description": "Mean of each scorer. Only the environment filter applies: a score has no agent and no model of its own.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "scores",
+          "measures": [
+            {
+              "agg": "mean",
+              "field": "value",
+              "label": "Mean score"
+            }
+          ],
+          "groupBy": ["scorer_id"],
+          "format": "series",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 72,
+      "id": 11,
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Agents",
+      "description": "One row for each agent, the most expensive first.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "traces",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "cost",
+              "label": "Cost"
+            },
+            {
+              "agg": "count",
+              "label": "Runs"
+            },
+            {
+              "agg": "share",
+              "label": "Failure rate",
+              "filter": {
+                "field": "outcome",
+                "op": "eq",
+                "value": "failed"
+              }
+            },
+            {
+              "agg": "p95",
+              "field": "duration_ms",
+              "label": "p95 duration"
+            }
+          ],
+          "groupBy": ["name"],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failure rate"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Agent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Runs"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 duration"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Models",
+      "description": "One row for each model, the most expensive first.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "numbers",
+          "source": "spans",
+          "measures": [
+            {
+              "agg": "sum",
+              "field": "cost",
+              "label": "Cost"
+            },
+            {
+              "agg": "count",
+              "label": "Calls"
+            },
+            {
+              "agg": "share",
+              "label": "Failure rate",
+              "filter": {
+                "field": "outcome",
+                "op": "eq",
+                "value": "failed"
+              }
+            },
+            {
+              "agg": "sum",
+              "field": "total_tokens",
+              "label": "Tokens"
+            }
+          ],
+          "groupBy": ["model"],
+          "format": "totals",
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failure rate"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "model"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Model"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Calls"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tokens"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Most expensive runs",
+      "description": "The name opens the run in mcpd. The trace ID opens it as a trace in Grafana.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "runs",
+          "sort": "cost",
+          "order": "desc",
+          "limit": 20,
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "decimals",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trace ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outcome"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Input tokens"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Output tokens"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Steps"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed steps"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model calls"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tool calls"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tags"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Release"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "type": "table",
+      "title": "Latest failed runs",
+      "description": "The name opens the run in mcpd. The trace ID opens it as a trace in Grafana.",
+      "datasource": {
+        "type": "mcpd-mcpd-datasource",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mcpd-mcpd-datasource",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "queryType": "runs",
+          "sort": "start_time",
+          "order": "desc",
+          "limit": 20,
+          "filters": [
+            {
+              "field": "environment",
+              "op": "eq",
+              "values": ["$environment"]
+            },
+            {
+              "field": "release",
+              "op": "eq",
+              "values": ["$release"]
+            },
+            {
+              "field": "model",
+              "op": "eq",
+              "values": ["$model"]
+            },
+            {
+              "field": "name",
+              "op": "eq",
+              "values": ["$agent"]
+            },
+            {
+              "field": "outcome",
+              "op": "eq",
+              "values": ["failed"]
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "decimals",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trace ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outcome"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Input tokens"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Output tokens"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Steps"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed steps"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model calls"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tool calls"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tags"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Release"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "datasource",
+        "label": "mcpd",
+        "query": "mcpd-mcpd-datasource",
+        "refresh": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "regex": "",
+        "skipUrlSync": false,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "agent",
+        "label": "Agent",
+        "datasource": {
+          "type": "mcpd-mcpd-datasource",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "values",
+          "source": "traces",
+          "field": "name"
+        },
+        "definition": "name",
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": "*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      },
+      {
+        "type": "query",
+        "name": "model",
+        "label": "Model",
+        "datasource": {
+          "type": "mcpd-mcpd-datasource",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "values",
+          "source": "spans",
+          "field": "model"
+        },
+        "definition": "model",
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": "*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      },
+      {
+        "type": "query",
+        "name": "environment",
+        "label": "Environment",
+        "datasource": {
+          "type": "mcpd-mcpd-datasource",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "values",
+          "source": "traces",
+          "field": "environment"
+        },
+        "definition": "environment",
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": "*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      },
+      {
+        "type": "query",
+        "name": "release",
+        "label": "Release",
+        "datasource": {
+          "type": "mcpd-mcpd-datasource",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "values",
+          "source": "traces",
+          "field": "release"
+        },
+        "definition": "release",
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": "*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      }
+    ]
+  }
+}

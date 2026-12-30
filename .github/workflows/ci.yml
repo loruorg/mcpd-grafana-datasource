@@ -1,0 +1,130 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend
+          path: dist
+          retention-days: 3
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go mod tidy -diff
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
+          args: ./pkg/...
+      - run: go test -race ./pkg/...
+      - run: go run github.com/magefile/mage buildAll
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend
+          path: dist
+          retention-days: 3
+
+  package:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: "*end"
+          merge-multiple: true
+      - run: dev/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin
+          path: "*.zip"
+          retention-days: 3
+      - name: Run Grafana's validator
+        run: |
+          docker run --rm -v "$PWD:/plugin:ro" grafana/plugin-validator-cli \
+            -config /plugin/dev/validator.yaml -sourceCodeUri file:///plugin /plugin/$(ls *.zip)
+
+  install:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["12.4.0", latest]
+    name: Install in Grafana ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin
+      - run: dev/test-install.sh ${{ matrix.version }} "$PWD"/*.zip
+
+  grafana:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest versions that the README names, and the newest.
+        include:
+          - { version: 12.4.0, mcpd: 0.2.0 }
+          - { version: latest, mcpd: latest }
+    name: Grafana ${{ matrix.version }}, mcpd ${{ matrix.mcpd }}
+    env:
+      GRAFANA_VERSION: ${{ matrix.version }}
+      MCPD_VERSION: ${{ matrix.mcpd }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin
+      - run: unzip -q ./*.zip && mv mcpd-mcpd-datasource dist
+      - run: docker compose -f docker-compose.yaml -f dev/docker-compose.test.yaml up -d --quiet-pull
+      - run: npm ci
+      - run: npx playwright install chromium --only-shell
+      - run: npm run e2e
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.version }}
+          path: |
+            test-results
+            playwright-report
+          retention-days: 7

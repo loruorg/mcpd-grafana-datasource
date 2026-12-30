@@ -1,0 +1,17 @@
+# On top of docker-compose.yaml, for the end-to-end tests: a second mcpd that
+# wants keys, and no ready dashboards, because the tests import them.
+services:
+  mcpd-keys:
+    image: ghcr.io/loruorg/mcpd:${MCPD_VERSION:-latest}
+    environment:
+      MCPD_INGEST_KEYS: test-ingest
+      MCPD_READ_KEYS: test-read
+
+  grafana:
+    build:
+      args:
+        anonymous_auth_enabled: 'false'
+    volumes:
+      - ./dev/no-dashboards:/etc/grafana/provisioning/dashboards/mcpd:ro
+    depends_on:
+      - mcpd-keys

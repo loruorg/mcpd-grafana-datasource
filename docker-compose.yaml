@@ -1,0 +1,36 @@
+services:
+  mcpd:
+    image: ghcr.io/loruorg/mcpd:${MCPD_VERSION:-latest}
+    command: ['demo']
+    ports:
+      - 4317:4317
+
+  seed:
+    image: node:24-alpine
+    command: ['node', '/dev-files/seed.mjs', 'http://mcpd:4317', '', 'live']
+    volumes:
+      - ./dev:/dev-files:ro
+    depends_on:
+      - mcpd
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./dev/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - 9090:9090
+
+  grafana:
+    extends:
+      file: .config/docker-compose-base.yaml
+      service: grafana
+    environment:
+      MCPD_ENDPOINT: http://mcpd:4317
+      MCPD_APP_URL: http://localhost:4317
+      MCPD_API_KEY: ''
+      PROMETHEUS_URL: http://prometheus:9090
+    volumes:
+      - ./src/dashboards:/etc/grafana/provisioning/dashboards/mcpd:ro
+    depends_on:
+      - mcpd
+      - prometheus

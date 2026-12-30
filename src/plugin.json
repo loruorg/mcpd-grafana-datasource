@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "mcpd",
+  "id": "mcpd-mcpd-datasource",
+  "category": "tracing",
+  "metrics": true,
+  "tracing": true,
+  "annotations": true,
+  "alerting": true,
+  "backend": true,
+  "executable": "gpx_mcpd",
+  "info": {
+    "description": "Runs, failures, tokens, cost, latency and scores of your AI agents, read from mcpd. Works with alert rules, and opens one run as a trace.",
+    "author": {
+      "name": "mcpd",
+      "email": "hi@mcpd.sh",
+      "url": "https://mcpd.sh"
+    },
+    "keywords": ["ai agents", "llm", "tracing", "cost", "tokens", "opentelemetry", "evaluation", "mcpd"],
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      { "name": "documentation", "url": "https://mcpd.sh/integrations/grafana" },
+      { "name": "repository", "url": "https://github.com/loruorg/mcpd-grafana-datasource" },
+      { "name": "raise issue", "url": "https://github.com/loruorg/mcpd-grafana-datasource/issues" },
+      { "name": "license", "url": "https://github.com/loruorg/mcpd-grafana-datasource/blob/main/LICENSE" },
+      { "name": "privacy", "url": "https://mcpd.sh/privacy" },
+      { "name": "Website", "url": "https://mcpd.sh" }
+    ],
+    "screenshots": [
+      { "name": "Cost, failures and duration of agents", "path": "img/agents-dashboard.png" },
+      { "name": "One run as a trace", "path": "img/run-trace.png" }
+    ],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "includes": [
+    { "type": "dashboard", "name": "Agents: cost and failures", "path": "dashboards/agents.json" },
+    { "type": "dashboard", "name": "mcpd daemon", "path": "dashboards/daemon.json" }
+  ],
+  "dependencies": {
+    "grafanaDependency": ">=12.4.0",
+    "plugins": []
+  }
+}

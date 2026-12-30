@@ -1,0 +1,39 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: agents
+    folder: mcpd
+    interval: 10s
+    rules:
+      - uid: mcpd-cost
+        title: Agents cost more than 1 cent in 15 minutes
+        condition: C
+        for: 0s
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          team: agents
+        annotations:
+          summary: '{{ $labels.model }} cost {{ printf "%.2f" $values.A.Value }} dollars in the last 15 minutes'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: mcpd
+            model:
+              refId: A
+              queryType: numbers
+              source: spans
+              format: totals
+              groupBy: [model]
+              measures:
+                - { agg: sum, field: cost, label: Cost }
+          - refId: C
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.01] }

@@ -1,0 +1,40 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check that the tag is the version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm test
+      - run: go test ./pkg/...
+      - run: npm run build
+      - run: go run github.com/magefile/mage buildAll
+      # Grafana signs a public plugin only after its first review.
+      - name: Sign
+        if: env.GRAFANA_ACCESS_POLICY_TOKEN != ''
+        run: npm run sign
+      - run: dev/package.sh
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: "*.zip"
+      - run: gh release create "$GITHUB_REF_NAME" ./*.zip ./*.zip.sha1 --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
