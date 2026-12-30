@@ -100,9 +100,6 @@ jobs:
           - { version: 12.4.0, mcpd: 0.2.0 }
           - { version: latest, mcpd: latest }
     name: Grafana ${{ matrix.version }}, mcpd ${{ matrix.mcpd }}
-    env:
-      GRAFANA_VERSION: ${{ matrix.version }}
-      MCPD_VERSION: ${{ matrix.mcpd }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -113,7 +110,11 @@ jobs:
         with:
           name: plugin
       - run: unzip -q ./*.zip && mv mcpd-mcpd-datasource dist
+      # Only for this step: the test kit takes GRAFANA_VERSION for a number, and "latest" is none.
       - run: docker compose -f docker-compose.yaml -f dev/docker-compose.test.yaml up -d --quiet-pull
+        env:
+          GRAFANA_VERSION: ${{ matrix.version }}
+          MCPD_VERSION: ${{ matrix.mcpd }}
       - run: npm ci
       - run: npx playwright install chromium --only-shell
       - run: npm run e2e
